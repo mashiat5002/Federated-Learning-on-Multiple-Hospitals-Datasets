@@ -12,7 +12,7 @@ ages = np.random.randint(30, 80, n)
 sex = np.random.choice(['Male', 'Female'], n)
 cholesterol = np.random.randint(150, 360, n)
 
-# Blood Pressure as Systolic/Diastolic
+
 systolic = np.random.randint(90, 180, n)
 diastolic = np.random.randint(60, 120, n)
 blood_pressure = [f"{s}/{d}" for s, d in zip(systolic, diastolic)]
@@ -67,7 +67,7 @@ df = pd.DataFrame({
     'Hemisphere': hemisphere,
 })
 
-# Heart Attack Risk as binary
+
 risk_score = (
     0.02*df['Age'] + 
     0.01*df['Cholesterol'] + 

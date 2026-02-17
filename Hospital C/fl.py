@@ -57,11 +57,11 @@ def local_train_C(model, epochs=5, lr=1e-3):
             loss.backward()
             optimizer.step()
     
-    # Return model weights only
+
     return {k: v.cpu().clone() for k, v in model.state_dict().items()}
 
 # %%
-# %% Local evaluation function
+
 def evaluate_C(global_model):
     global_model = global_model.to(device)
     global_model.eval()

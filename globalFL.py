@@ -11,11 +11,11 @@ import pandas as pd
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR
 
-# Ensure preprocess.py can be imported regardless of the cwd
+
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.append(str(PROJECT_ROOT))
 
-# from preprocess import preprocess_data
+
 
 HOSPITAL_CONFIG = [
     {"key": "A", "folder": "Hospital A", "dataset": "Heart_attack_dataset_set_A.csv"},
@@ -40,7 +40,7 @@ HOSPITAL_MODULES = {
 }
 
 
-# --- Example model (binary classification) ---
+
 class SimpleNN(nn.Module):
     def __init__(self, input_dim):
         super(SimpleNN, self).__init__()
@@ -63,7 +63,7 @@ class SimpleNN(nn.Module):
     def forward(self, x):
         return self.net(x)
 
-# --- Federated averaging ---
+
 def federated_average(weight_list):
     """Average model weights from multiple hospitals"""
     avg_weights = deepcopy(weight_list[0])
@@ -73,7 +73,7 @@ def federated_average(weight_list):
         avg_weights[key] = avg_weights[key] / len(weight_list)
     return avg_weights
 
-# --- Main federated training ---
+
 def main_federated_training(input_dim=None, epochs=5, rounds=5):
     if input_dim is None:
         input_dim = infer_input_dim()
@@ -101,18 +101,17 @@ def main_federated_training(input_dim=None, epochs=5, rounds=5):
 
     return global_model
 
-# --- Helper to infer input dimension ---
+
 def infer_input_dim():
     """Read one dataset A to determine the feature dimension for all Hospital Data."""
     module = HOSPITAL_MODULES["A"]
     infer_fn = getattr(module, f"infer_input_dim_X")
     return infer_fn()
 
-# --- Run global federated learning ---
 if __name__ == "__main__":
     input_dim = infer_input_dim()
     global_model = main_federated_training(
         input_dim=input_dim,
-        epochs=6,
+        epochs=5,
         rounds=5,
     )

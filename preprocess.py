@@ -11,11 +11,11 @@ SELECTED_FEATURES = None
 def preprocess_data(df):
     df = df.drop_duplicates()
 
-    # Manual cleanup for rarely used columns
-    drop_candidates = ['Id', 'ID', 'Species']
+
+    drop_candidates = ['Patient ID']
     df = df.drop(columns=[col for col in drop_candidates if col in df.columns], errors='ignore')
 
-    # Binary columns
+  
     binary_cols = ['Diabetes', 'Family History', 'Obesity',
                    'Previous Heart Problems', 'Alcohol Consumption',
                    'Medication Use', 'Heart Attack Risk']
@@ -23,25 +23,25 @@ def preprocess_data(df):
         mode_val = df[col].mode()[0]
         df.loc[:, col] = df[col].apply(lambda x: x if x in [0, 1] else mode_val)
 
-    # Remove quotes, commas
+
     df = df.replace('"', '', regex=True)
     df = df.replace(',', '', regex=True)
 
-    # Strip spaces from object columns
+    
     for col in df.select_dtypes(include='object').columns:
         df[col] = df[col].str.strip()
 
-    # Sex → binary
+ 
+    df['Sex'].unique()
     df['Sex'] = df['Sex'].str.lower().str.strip()
     df['Sex'] = df['Sex'].replace({'m': 1, 'male': 1, 'f': 0, 'female': 0})
     df['Sex'] = df['Sex'].fillna(df['Sex'].mode()[0])
 
-    # Diet → 0,1,2 (Unhealthy, Average, Healthy)
+
     diet_mapping = {'UNHEALTHY': 0, 'AVERAGE': 1, 'HEALTHY': 2}
     df['Diet'] = df['Diet'].str.upper().map(diet_mapping)
-    df['Diet'] = df['Diet'].fillna(1)  # default to average
+    df['Diet'] = df['Diet'].fillna(1) 
 
-    # Blood Pressure → Systolic_BP and Diastolic_BP
     if 'Blood Pressure' in df.columns:
         bp_series = df['Blood Pressure'].astype(str)
         bp_split = bp_series.str.split('/', expand=True)
@@ -56,18 +56,19 @@ def preprocess_data(df):
         if 'Diastolic_BP' not in df.columns:
             df['Diastolic_BP'] = np.nan
 
-    # Numeric columns
-    num_cols = ['Age', 'Cholesterol', 'Heart Rate', 'Diabetes', 'Family History',
-                'Smoking', 'Obesity', 'Alcohol Consumption', 'Previous Heart Problems',
-                'Medication Use', 'Stress Level', 'Sedentary Hours Per Day',
-                'Income', 'BMI', 'Triglycerides', 'Physical Activity Days Per Week',
-                'Sleep Hours Per Day', 'Sex', 'Diet',
-                'Systolic_BP', 'Diastolic_BP']
+
+    num_cols = [
+        'Age', 'Cholesterol', 'Heart Rate',
+        'Smoking', 'Stress Level', 'Sedentary Hours Per Day',
+        'Income', 'BMI', 'Triglycerides', 'Physical Activity Days Per Week',
+        'Sleep Hours Per Day', 'Systolic_BP', 'Diastolic_BP'
+    ]
+
     for col in num_cols:
         df[col] = pd.to_numeric(df[col].astype(str).str.replace(r'[^0-9.]', '', regex=True), errors='coerce')
         df[col] = df[col].fillna(df[col].mean())
 
-    # Encode geographic categorical columns instead of dropping
+
     geo_cols = ['Country', 'Continent', 'Hemisphere']
     for col in geo_cols:
         if col in df.columns:
@@ -76,7 +77,7 @@ def preprocess_data(df):
             le_geo = LabelEncoder()
             df[col] = le_geo.fit_transform(df[col])
 
-    # Encode target
+   
     le = LabelEncoder()
     df['Heart Attack Risk'] = le.fit_transform(df['Heart Attack Risk'])  # 0 = No, 1 = Yes
 
@@ -84,13 +85,13 @@ def preprocess_data(df):
     X = df.drop(columns=['Heart Attack Risk', 'Patient ID'], errors='ignore')
     original_X = X.copy()
 
-    # --- Feature engineering pipeline ---
+
     if not X.empty:
         X = remove_highly_correlated(X, threshold=0.9)
         X = select_chi2(X, y, k=max(1, min(15, X.shape[1])))
         X = select_anova(X, y, k=max(1, min(15, X.shape[1])))
-        X = select_rfe(X, y, k=max(1, min(10, X.shape[1])))
-        X = select_decision_tree_features(X, y, top_n=max(1, min(8, X.shape[1])))
+        X = select_rfe(X, y, k=max(1, min(10, X.shape[1]))) #logistic regression used
+        X = select_decision_tree_features(X, y, top_n=max(1, min(8, X.shape[1]))) 
 
     if X.shape[1] == 0:
         X = original_X
@@ -108,6 +109,7 @@ def preprocess_data(df):
 
     X = align_features(X)
 
+    
     return X, y
 
 

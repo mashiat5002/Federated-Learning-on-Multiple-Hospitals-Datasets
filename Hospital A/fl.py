@@ -1,4 +1,4 @@
-# %%
+
 import sys
 from pathlib import Path
 
@@ -18,18 +18,16 @@ from torch.utils.data import DataLoader, TensorDataset
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# %%
-# %% Load and preprocess data
+
+
 DATASET_PATH = MODULE_DIR / "Heart_attack_dataset_set_A.csv"
 df = pd.read_csv(DATASET_PATH, encoding='ISO-8859-1')
 X, y = preprocess_data(df)
 
-# %%
-# Split train/test
+
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
-# %%
-# Convert to tensors
+
 X_train_tensor = torch.tensor(X_train.values, dtype=torch.float32)
 y_train_tensor = torch.tensor(y_train.values, dtype=torch.float32).unsqueeze(1)
 train_dataset = TensorDataset(X_train_tensor, y_train_tensor)
@@ -40,8 +38,7 @@ y_test_tensor = torch.tensor(y_test.values, dtype=torch.float32).unsqueeze(1)
 test_dataset = TensorDataset(X_test_tensor, y_test_tensor)
 test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False)
 
-# %%
-# %% Local training function
+
 def local_train_A(model, epochs=5, lr=1e-3):
     model = model.to(device)
     model.train()
@@ -57,11 +54,11 @@ def local_train_A(model, epochs=5, lr=1e-3):
             loss.backward()
             optimizer.step()
     
-    # Return model weights only
+   
     return {k: v.cpu().clone() for k, v in model.state_dict().items()}
 
 # %%
-# %% Local evaluation function
+
 def evaluate_A(global_model):
     global_model = global_model.to(device)
     global_model.eval()
@@ -74,11 +71,11 @@ def evaluate_A(global_model):
             probs = torch.sigmoid(logits)
             predicted = (probs >= 0.5).float()
             correct += (predicted == yb).sum().item()
-            total += yb.size(0)
+            total += yb.size(0) 
     return correct / total
 
 
-# inference of dataset shape for global
+
 def infer_input_dim_X():
     """Read one dataset to determine the feature dimension."""
 
