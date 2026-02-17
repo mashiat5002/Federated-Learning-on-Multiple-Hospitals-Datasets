@@ -25,7 +25,7 @@ The codebase is intentionally compact and readable, making it ideal as a **portf
 
 ## Federated Learning Architecture Diagram
 
-![Federated Learning Architecture](public/FL%20diagram1.png)
+![Federated Learning Architecture](./public/FL-diagram1.png)
 
 - **Hospitals A–D** train their models **locally** on private heart‑attack datasets.
 - After each local training phase, **only model weights/updates** are sent to the central server (no raw patient data leaves the hospital).
